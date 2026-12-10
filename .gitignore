@@ -1,0 +1,3 @@
+donnees/
+*.part
+__pycache__/

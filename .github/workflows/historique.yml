@@ -1,0 +1,28 @@
+name: Mise à jour de l'historique des prix
+
+on:
+  schedule:
+    - cron: "30 4 * * *"   # chaque jour vers 5 h 30 (heure de Paris en hiver)
+  workflow_dispatch:        # bouton « Run workflow » pour lancer à la main
+
+permissions:
+  contents: write
+
+jobs:
+  historique:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Construire historique.json depuis les archives officielles
+        run: python serve.py --build
+      - name: Enregistrer le nouveau fichier
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add historique.json
+          git diff --cached --quiet || git commit -m "Mise à jour de l'historique des prix"
+          git push
